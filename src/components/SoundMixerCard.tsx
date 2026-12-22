@@ -1,12 +1,18 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import {
+  Bird,
+  CloudDrizzle,
   CloudLightning,
   CloudRain,
+  Coffee,
+  Disc3,
   Droplets,
   Flame,
   LoaderCircle,
+  MoonStar,
   Pause,
   Play,
+  TrainFront,
   Volume2,
   VolumeX,
   Waves,
@@ -21,13 +27,21 @@ import {
 } from '../core/presets';
 import type { PersistedMixerState } from '../storage/persistence';
 
+type FilterTab = 'all' | 'nature' | 'cozy' | 'active';
+
 const CHANNEL_ICONS: Record<SoundChannelId, typeof CloudRain> = {
   rain: CloudRain,
+  'rain-on-window': CloudDrizzle,
   'forest-wind': Wind,
   'ocean-waves': Waves,
   campfire: Flame,
   thunderstorm: CloudLightning,
   'flowing-river': Droplets,
+  'morning-birds': Bird,
+  'night-crickets': MoonStar,
+  'coffee-shop': Coffee,
+  'train-ride': TrainFront,
+  'vinyl-crackle': Disc3,
 };
 
 interface SoundMixerCardProps {
@@ -69,14 +83,28 @@ export function SoundMixerCard({
   onSetChannelVolume,
   onApplyPreset,
 }: SoundMixerCardProps) {
+  const [filter, setFilter] = useState<FilterTab>('all');
   const activeCount = SOUND_CHANNELS.filter((ch) => mixer.channels[ch.id].selected).length;
 
+  useEffect(() => {
+    if (filter === 'active' && activeCount === 0) {
+      setFilter('all');
+    }
+  }, [filter, activeCount]);
+
+  const visibleChannels = SOUND_CHANNELS.filter((ch) => {
+    if (filter === 'nature') return ch.category === 'nature';
+    if (filter === 'cozy') return ch.category === 'cozy';
+    if (filter === 'active') return mixer.channels[ch.id].selected;
+    return true;
+  });
+
   return (
-    <section className="glass-card mixer-card" aria-label="Multi-nature sound mixer">
+    <section className="glass-card mixer-card" aria-label="Ambient sound mixer">
       <header className="mixer-header">
         <div className="mixer-title-row">
           <h2 className="mixer-title">
-            Nature Sounds
+            Soundscapes
             <span className="mixer-subtitle">
               {activeCount > 0 ? `${activeCount} active` : 'All off'}
             </span>
@@ -126,10 +154,51 @@ export function SoundMixerCard({
 
           <span className="master-pct">{Math.round(mixer.masterVolume * 100)}%</span>
         </div>
+
+        <div className="filter-tabs" role="tablist" aria-label="Sound categories">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'all'}
+            className={`filter-pill ${filter === 'all' ? 'active' : ''}`}
+            onClick={() => setFilter('all')}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'nature'}
+            className={`filter-pill ${filter === 'nature' ? 'active' : ''}`}
+            onClick={() => setFilter('nature')}
+          >
+            Nature
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'cozy'}
+            className={`filter-pill ${filter === 'cozy' ? 'active' : ''}`}
+            onClick={() => setFilter('cozy')}
+          >
+            Cozy
+          </button>
+          {activeCount > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter === 'active'}
+              className={`filter-pill ${filter === 'active' ? 'active' : ''}`}
+              onClick={() => setFilter('active')}
+            >
+              Active ({activeCount})
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="channels-list">
-        {SOUND_CHANNELS.map((ch) => {
+        {visibleChannels.map((ch) => {
           const Icon = CHANNEL_ICONS[ch.id];
           const state = mixer.channels[ch.id];
           const status = statuses[ch.id];
