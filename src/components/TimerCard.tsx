@@ -1,5 +1,6 @@
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { formatTime, type TimerMode, type TimerSettings, type TimerState } from '../core/timer';
+import { CompactOverlayIcon } from './CompactIcons';
 
 const MODES: Array<{ id: TimerMode; label: string; caption: string }> = [
   { id: 'focus', label: 'Focus', caption: 'Deep Work' },
@@ -19,6 +20,7 @@ interface TimerCardProps {
   onToggleStartPause: () => void;
   onReset: () => void;
   onSkip: () => void;
+  onEnterCompact: () => void;
 }
 
 export function TimerCard({
@@ -29,6 +31,7 @@ export function TimerCard({
   onToggleStartPause,
   onReset,
   onSkip,
+  onEnterCompact,
 }: TimerCardProps) {
   const progress =
     timer.durationMs > 0 ? Math.min(1, Math.max(0, timer.remainingMs / timer.durationMs)) : 0;
@@ -43,6 +46,16 @@ export function TimerCard({
       className={`glass-card timer-card ${justCompleted ? 'pulse' : ''}`}
       aria-label="Pomodoro timer"
     >
+      <button
+        type="button"
+        className="icon-btn timer-compact-btn"
+        onClick={onEnterCompact}
+        title="Mini timer view (Keep on top)"
+        aria-label="Switch to mini timer view"
+      >
+        <CompactOverlayIcon size={15} />
+      </button>
+
       <div className="mode-switcher" role="tablist" aria-label="Timer modes">
         {MODES.map((m) => (
           <button

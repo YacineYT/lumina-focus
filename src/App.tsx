@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BellRing } from 'lucide-react';
+import { MiniTimerView } from './components/MiniTimerView';
 import { SettingsModal } from './components/SettingsModal';
 import { SoundMixerCard } from './components/SoundMixerCard';
 import { TimerCard } from './components/TimerCard';
 import { TitleBar } from './components/TitleBar';
+import { SOUND_CHANNELS } from './core/presets';
 import type { PhaseTransition, TimerMode, TimerSettings } from './core/timer';
 import { usePomodoro } from './hooks/usePomodoro';
 import { useSoundMixer } from './hooks/useSoundMixer';
-import { notifyPhaseComplete, setAlwaysOnTop } from './platform/desktop';
+import {
+  getWindowLogicalSize,
+  notifyPhaseComplete,
+  setAlwaysOnTop,
+  setWindowLogicalSize,
+} from './platform/desktop';
 import {
   loadPersistedState,
   savePersistedState,
@@ -45,6 +52,32 @@ export function App() {
 
   const [alwaysOnTop, setAlwaysOnTopState] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [isCompactManual, setIsCompactManual] = useState(false);
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 920,
+    height: typeof window !== 'undefined' ? window.innerHeight : 620,
+  }));
+
+  const prevSizeRef = useRef<{ width: number; height: number }>({ width: 920, height: 620 });
+  const prevAlwaysOnTopRef = useRef(false);
+  const autoPinnedRef = useRef(false);
+
+  const isSmallViewport = viewport.width <= 500 || viewport.height <= 380;
+  const showMiniView = isSmallViewport || isCompactManual;
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      setViewport({ width, height });
+      if (width > 500 && height > 380) {
+        prevSizeRef.current = { width, height };
+        setIsCompactManual(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const scheduleSave = useCallback(() => {
     if (saveTimeoutRef.current !== null) {
@@ -111,12 +144,49 @@ export function App() {
   settingsForCompleteRef.current = pomodoro.settings;
 
   const handleToggleAlwaysOnTop = useCallback(() => {
+    autoPinnedRef.current = false;
     setAlwaysOnTopState((prev) => {
       const next = !prev;
       void setAlwaysOnTop(next);
       return next;
     });
   }, []);
+
+  const handleEnterCompact = useCallback(() => {
+    void (async () => {
+      const current = await getWindowLogicalSize();
+      if (current && current.width > 500 && current.height > 380) {
+        prevSizeRef.current = current;
+      }
+      prevAlwaysOnTopRef.current = alwaysOnTop;
+      if (!alwaysOnTop) {
+        autoPinnedRef.current = true;
+        setAlwaysOnTopState(true);
+        void setAlwaysOnTop(true);
+      } else {
+        autoPinnedRef.current = false;
+      }
+      setSettingsOpen(false);
+      setIsCompactManual(true);
+      await setWindowLogicalSize(290, 300);
+    })();
+  }, [alwaysOnTop]);
+
+  const handleExitCompact = useCallback(() => {
+    setIsCompactManual(false);
+    if (autoPinnedRef.current) {
+      autoPinnedRef.current = false;
+      const restorePin = prevAlwaysOnTopRef.current;
+      setAlwaysOnTopState(restorePin);
+      void setAlwaysOnTop(restorePin);
+    }
+    const target = prevSizeRef.current;
+    const width = Math.max(820, target.width);
+    const height = Math.max(560, target.height);
+    void setWindowLogicalSize(width, height);
+  }, []);
+
+  const hasActiveSounds = SOUND_CHANNELS.some((ch) => soundMixer.mixer.channels[ch.id].selected);
 
   // Spacebar toggles Start/Pause when not typing or inside Settings modal
   useEffect(() => {
@@ -138,58 +208,83 @@ export function App() {
   const toast = pomodoro.lastTransition ? phaseMessage(pomodoro.lastTransition) : null;
 
   return (
-    <div className="app-shell" data-mode={pomodoro.timer.mode}>
+    <div
+      className={`app-shell ${showMiniView ? 'is-compact' : ''}`}
+      data-mode={pomodoro.timer.mode}
+    >
       <div className="ambient-layer" aria-hidden="true">
         <div className="ambient-orb ambient-orb-1" />
         <div className="ambient-orb ambient-orb-2" />
         <div className="ambient-orb ambient-orb-3" />
       </div>
 
-      <TitleBar
-        alwaysOnTop={alwaysOnTop}
-        onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
-
-      <main className="dashboard">
-        <TimerCard
+      {showMiniView ? (
+        <MiniTimerView
           timer={pomodoro.timer}
           settings={pomodoro.settings}
           justCompleted={Boolean(pomodoro.lastTransition)}
+          alwaysOnTop={alwaysOnTop}
+          hasActiveSounds={hasActiveSounds}
+          isSoundPlaying={soundMixer.isPlaying}
+          onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
+          onExitCompact={handleExitCompact}
           onSelectMode={pomodoro.selectMode}
           onToggleStartPause={pomodoro.toggleStartPause}
           onReset={pomodoro.reset}
           onSkip={pomodoro.skip}
+          onToggleSound={() => void soundMixer.togglePlayAll()}
         />
+      ) : (
+        <>
+          <TitleBar
+            alwaysOnTop={alwaysOnTop}
+            onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
+            onEnterCompact={handleEnterCompact}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
 
-        <SoundMixerCard
-          mixer={soundMixer.mixer}
-          isPlaying={soundMixer.isPlaying}
-          statuses={soundMixer.statuses}
-          onTogglePlayAll={() => void soundMixer.togglePlayAll()}
-          onSetMasterVolume={soundMixer.setMasterVolume}
-          onSetAutoPauseOnBreak={soundMixer.setAutoPauseOnBreak}
-          onToggleChannel={(id) => void soundMixer.toggleChannel(id)}
-          onSetChannelVolume={soundMixer.setChannelVolume}
-          onApplyPreset={(preset) => void soundMixer.applyPreset(preset)}
-        />
-      </main>
+          <main className="dashboard">
+            <TimerCard
+              timer={pomodoro.timer}
+              settings={pomodoro.settings}
+              justCompleted={Boolean(pomodoro.lastTransition)}
+              onSelectMode={pomodoro.selectMode}
+              onToggleStartPause={pomodoro.toggleStartPause}
+              onReset={pomodoro.reset}
+              onSkip={pomodoro.skip}
+              onEnterCompact={handleEnterCompact}
+            />
 
-      {toast && (
-        <div className="completion-toast" role="status" aria-live="polite">
-          <BellRing size={15} color="var(--accent)" />
-          <span>
-            {toast.title} — {toast.body}
-          </span>
-        </div>
+            <SoundMixerCard
+              mixer={soundMixer.mixer}
+              isPlaying={soundMixer.isPlaying}
+              statuses={soundMixer.statuses}
+              onTogglePlayAll={() => void soundMixer.togglePlayAll()}
+              onSetMasterVolume={soundMixer.setMasterVolume}
+              onSetAutoPauseOnBreak={soundMixer.setAutoPauseOnBreak}
+              onToggleChannel={(id) => void soundMixer.toggleChannel(id)}
+              onSetChannelVolume={soundMixer.setChannelVolume}
+              onApplyPreset={(preset) => void soundMixer.applyPreset(preset)}
+            />
+          </main>
+
+          {toast && (
+            <div className="completion-toast" role="status" aria-live="polite">
+              <BellRing size={15} color="var(--accent)" />
+              <span>
+                {toast.title} — {toast.body}
+              </span>
+            </div>
+          )}
+
+          <SettingsModal
+            open={settingsOpen}
+            settings={pomodoro.settings}
+            onSave={pomodoro.updateSettings}
+            onClose={() => setSettingsOpen(false)}
+          />
+        </>
       )}
-
-      <SettingsModal
-        open={settingsOpen}
-        settings={pomodoro.settings}
-        onSave={pomodoro.updateSettings}
-        onClose={() => setSettingsOpen(false)}
-      />
     </div>
   );
 }

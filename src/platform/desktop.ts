@@ -1,3 +1,4 @@
+import { LogicalSize } from '@tauri-apps/api/dpi';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   isPermissionGranted,
@@ -32,6 +33,28 @@ export async function setAlwaysOnTop(enabled: boolean): Promise<void> {
 export async function startWindowDrag(): Promise<void> {
   if (!isTauriRuntime()) return;
   await getCurrentWindow().startDragging();
+}
+
+export async function getWindowLogicalSize(): Promise<{ width: number; height: number } | null> {
+  if (typeof window === 'undefined') return null;
+  if (!isTauriRuntime()) {
+    return { width: window.innerWidth, height: window.innerHeight };
+  }
+  const win = getCurrentWindow();
+  const [size, factor] = await Promise.all([win.innerSize(), win.scaleFactor()]);
+  return {
+    width: Math.round(size.width / factor),
+    height: Math.round(size.height / factor),
+  };
+}
+
+export async function setWindowLogicalSize(width: number, height: number): Promise<void> {
+  if (!isTauriRuntime()) return;
+  const win = getCurrentWindow();
+  if (await win.isMaximized()) {
+    await win.unmaximize();
+  }
+  await win.setSize(new LogicalSize(width, height));
 }
 
 export async function notifyPhaseComplete(title: string, body: string): Promise<void> {

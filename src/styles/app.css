@@ -191,9 +191,23 @@
 
 /* Timer Card */
 .timer-card {
+  position: relative;
   align-items: center;
   justify-content: space-between;
   transition: box-shadow 0.5s ease, border-color 0.5s ease;
+}
+
+.timer-compact-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  color: var(--text-muted);
+}
+
+.timer-compact-btn:hover {
+  color: var(--text-primary);
 }
 
 .timer-card.pulse {
@@ -983,4 +997,195 @@
     font-size: 10.5px;
     padding: 0 4px;
   }
+}
+
+/* Windows Clock (Horloge)-style Mini / Compact Overlay view */
+.app-shell.is-compact {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.mini-shell {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 14px;
+  background: rgba(12, 15, 26, 0.48);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  transition: box-shadow 0.4s ease;
+}
+
+.mini-shell.pulse {
+  box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 28px var(--accent-glow);
+  animation: completion-pulse 1.2s ease-in-out 2;
+}
+
+.mini-header {
+  width: 100%;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mini-header-left,
+.mini-header-right {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mini-mode-chip {
+  height: 22px;
+  padding: 0 9px 0 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.mini-mode-chip:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.mini-mode-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.mini-icon-btn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.mini-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.mini-icon-btn.active,
+.mini-icon-btn.sound-on {
+  background: var(--accent-soft);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--accent);
+}
+
+.mini-icon-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.85);
+  color: #fff;
+}
+
+.mini-ring-stage {
+  position: relative;
+  width: clamp(124px, 50vmin, 184px);
+  height: clamp(124px, 50vmin, 184px);
+  flex-shrink: 1;
+  display: grid;
+  place-items: center;
+  margin: auto 0;
+}
+
+.mini-ring-stage .ring-track,
+.mini-ring-stage .ring-progress {
+  stroke-width: 7;
+}
+
+.mini-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.mini-countdown {
+  font-size: clamp(28px, 12vmin, 42px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+}
+
+.mini-cycle {
+  font-size: clamp(10px, 3.6vmin, 11.5px);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.mini-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.mini-play-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.14s ease, filter 0.16s ease;
+}
+
+.mini-play-btn:hover {
+  filter: brightness(1.08);
+}
+
+.mini-play-btn:active {
+  transform: scale(0.95);
+}
+
+.mini-circle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.mini-circle-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--glass-border-strong);
+  color: var(--text-primary);
 }

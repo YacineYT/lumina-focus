@@ -5,16 +5,19 @@ import {
   startWindowDrag,
   toggleMaximizeWindow,
 } from '../platform/desktop';
+import { CompactOverlayIcon } from './CompactIcons';
 
 interface TitleBarProps {
   alwaysOnTop: boolean;
   onToggleAlwaysOnTop: () => void;
+  onEnterCompact: () => void;
   onOpenSettings: () => void;
 }
 
 export function TitleBar({
   alwaysOnTop,
   onToggleAlwaysOnTop,
+  onEnterCompact,
   onOpenSettings,
 }: TitleBarProps) {
   const handleMouseDown = (event: React.MouseEvent<HTMLElement>) => {
@@ -41,6 +44,16 @@ export function TitleBar({
       </div>
 
       <div className="titlebar-actions">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onEnterCompact}
+          title="Mini timer view (Keep on top)"
+          aria-label="Switch to mini timer view"
+        >
+          <CompactOverlayIcon size={15} />
+        </button>
+
         <button
           type="button"
           className={`icon-btn ${alwaysOnTop ? 'active' : ''}`}
