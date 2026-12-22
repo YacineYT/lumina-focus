@@ -148,8 +148,68 @@ jobs:
             src-tauri/target/release/bundle/rpm/*.rpm
           if-no-files-found: error
 
+  build-flatpak:
+    needs: [build-linux]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Flatpak builder
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y --noninteractive flathub org.gnome.Platform//51 org.gnome.Sdk//51
+
+      - name: Download Linux deb bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: lumina-focus-linux-bundles
+          path: deb-artifact
+
+      - name: Build standalone Flatpak bundle
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          DEB_PATH=$(find deb-artifact -name '*.deb' | head -n 1)
+          test -n "$DEB_PATH" || (echo "No .deb artifact found" && exit 1)
+          cp "$DEB_PATH" packaging/flatpak/lumina-focus.deb
+
+          python3 - <<'PY'
+          import re
+          text = open("packaging/flatpak/com.luminafocus.pomodoro.yml").read()
+          text = re.sub(r"ar x Lumina\.Focus_[^\s]+\.deb", "ar x lumina-focus.deb", text)
+          text = re.sub(
+              r"      - type: file\n        url: .+\n        sha256: .+\n        only-arches:\n          - x86_64",
+              "      - type: file\n        path: lumina-focus.deb\n        only-arches:\n          - x86_64",
+              text,
+          )
+          open("packaging/flatpak/com.luminafocus.pomodoro.ci.yml", "w").write(text)
+          PY
+
+          mkdir -p release-assets
+          cd packaging/flatpak
+          sudo flatpak-builder --disable-rofiles-fuse --repo=../../flatpak-repo --force-clean ../../flatpak-build com.luminafocus.pomodoro.ci.yml
+          cd ../..
+          sudo flatpak build-bundle \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            flatpak-repo \
+            "release-assets/Lumina.Focus_${VERSION}_x86_64.flatpak" \
+            com.luminafocus.pomodoro
+          sudo chmod 644 "release-assets/Lumina.Focus_${VERSION}_x86_64.flatpak"
+          ls -lh release-assets/
+
+      - name: Upload Flatpak bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumina-focus-flatpak
+          path: release-assets/*.flatpak
+          if-no-files-found: error
+
   publish-release:
-    needs: [build-windows, build-linux]
+    needs: [build-windows, build-linux, build-flatpak]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
 
@@ -166,6 +226,12 @@ jobs:
           name: lumina-focus-linux-bundles
           path: release-assets
 
+      - name: Download Flatpak bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lumina-focus-flatpak
+          path: release-assets
+
       - name: List release assets
         run: find release-assets -type f | sort
 
@@ -177,4 +243,5 @@ jobs:
             release-assets/**/*.AppImage
             release-assets/**/*.deb
             release-assets/**/*.rpm
+            release-assets/*.flatpak
           generate_release_notes: true

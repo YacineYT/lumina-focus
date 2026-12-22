@@ -26,12 +26,13 @@ Requires the Microsoft Edge WebView2 Runtime (pre-installed on Windows 11 and mo
 
 Lumina Focus runs on **all Linux distributions** (both **Wayland** and **X11**, tiling and floating):
 
-- **Any distro (universal):** Download the `.AppImage` from Releases, make it executable (`chmod +x Lumina*.AppImage`), and run it. GStreamer codecs are bundled inside.
-- **Debian / Ubuntu / Linux Mint / Pop!_OS:** Install the `.deb` package (`sudo dpkg -i *.deb`).
-- **Fedora / RHEL / openSUSE:** Install the `.rpm` package (`sudo dnf install ./*.rpm`).
-- **Arch Linux / CachyOS / Manjaro:** Build and install from the included PKGBUILD:
+- **Any distro (AppImage):** Download the `.AppImage` from Releases, make it executable (`chmod +x Lumina*.AppImage`), and run it. GStreamer codecs are bundled inside.
+- **Any distro (Flatpak bundle):** Download the `.flatpak` bundle from Releases and install with `flatpak install Lumina*.flatpak` (run with `flatpak run com.luminafocus.pomodoro`).
+- **Debian / Ubuntu / Linux Mint / Pop!_OS:** Install the `.deb` package (`sudo apt install ./Lumina*.deb`).
+- **Fedora / RHEL / openSUSE:** Install the `.rpm` package (`sudo dnf install ./Lumina*.rpm`).
+- **Arch Linux / CachyOS / Manjaro:** Build and install quickly from the prebuilt release PKGBUILD (`packaging/aur/lumina-focus-bin`) or from source (`packaging/arch`):
   ```bash
-  cd packaging/arch
+  cd packaging/aur/lumina-focus-bin
   makepkg -si
   ```
 
