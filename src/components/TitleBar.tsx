@@ -1,0 +1,99 @@
+import { Minus, Pin, PinOff, Settings, Square, X } from 'lucide-react';
+import {
+  closeWindow,
+  minimizeWindow,
+  startWindowDrag,
+  toggleMaximizeWindow,
+} from '../platform/desktop';
+
+interface TitleBarProps {
+  alwaysOnTop: boolean;
+  onToggleAlwaysOnTop: () => void;
+  onOpenSettings: () => void;
+}
+
+export function TitleBar({
+  alwaysOnTop,
+  onToggleAlwaysOnTop,
+  onOpenSettings,
+}: TitleBarProps) {
+  const handleMouseDown = (event: React.MouseEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+    if ((event.target as HTMLElement).closest('button')) return;
+    void startWindowDrag();
+  };
+
+  return (
+    <header
+      className="titlebar"
+      data-tauri-drag-region
+      onMouseDown={handleMouseDown}
+      onDoubleClick={(e) => {
+        if ((e.target as HTMLElement).closest('button')) return;
+        void toggleMaximizeWindow();
+      }}
+    >
+      <div className="titlebar-brand" data-tauri-drag-region>
+        <div className="brand-mark" aria-hidden="true">
+          <div className="brand-dot" />
+        </div>
+        <span>Lumina Focus</span>
+      </div>
+
+      <div className="titlebar-actions">
+        <button
+          type="button"
+          className={`icon-btn ${alwaysOnTop ? 'active' : ''}`}
+          onClick={onToggleAlwaysOnTop}
+          title={alwaysOnTop ? 'Unpin window' : 'Pin window on top'}
+          aria-label={alwaysOnTop ? 'Unpin window' : 'Pin window on top'}
+          aria-pressed={alwaysOnTop}
+        >
+          {alwaysOnTop ? <Pin size={15} /> : <PinOff size={15} />}
+        </button>
+
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onOpenSettings}
+          title="Settings"
+          aria-label="Open settings"
+        >
+          <Settings size={15} />
+        </button>
+
+        <span className="titlebar-divider" aria-hidden="true" />
+
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => void minimizeWindow()}
+          title="Minimize"
+          aria-label="Minimize window"
+        >
+          <Minus size={15} />
+        </button>
+
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => void toggleMaximizeWindow()}
+          title="Maximize / Restore"
+          aria-label="Toggle maximize window"
+        >
+          <Square size={12} />
+        </button>
+
+        <button
+          type="button"
+          className="icon-btn danger"
+          onClick={() => void closeWindow()}
+          title="Close"
+          aria-label="Close window"
+        >
+          <X size={15} />
+        </button>
+      </div>
+    </header>
+  );
+}
