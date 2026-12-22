@@ -167,10 +167,14 @@ jobs:
           path: release-assets
 
       - name: List release assets
-        run: ls -la release-assets
+        run: find release-assets -type f | sort
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release-assets/*
+          files: |
+            release-assets/*.exe
+            release-assets/**/*.AppImage
+            release-assets/**/*.deb
+            release-assets/**/*.rpm
           generate_release_notes: true
