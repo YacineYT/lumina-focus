@@ -1,4 +1,5 @@
 import { Pause, Pin, PinOff, Play, RotateCcw, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
+import type { ResolvedWindowBehavior } from '../core/desktopProfile';
 import { formatTime, type TimerMode, type TimerSettings, type TimerState } from '../core/timer';
 import { closeWindow, startWindowDrag } from '../platform/desktop';
 import { ExpandOverlayIcon } from './CompactIcons';
@@ -19,6 +20,7 @@ interface MiniTimerViewProps {
   settings: TimerSettings;
   justCompleted: boolean;
   alwaysOnTop: boolean;
+  windowBehavior: ResolvedWindowBehavior;
   hasActiveSounds: boolean;
   isSoundPlaying: boolean;
   onToggleAlwaysOnTop: () => void;
@@ -35,6 +37,7 @@ export function MiniTimerView({
   settings,
   justCompleted,
   alwaysOnTop,
+  windowBehavior,
   hasActiveSounds,
   isSoundPlaying,
   onToggleAlwaysOnTop,
@@ -95,16 +98,28 @@ export function MiniTimerView({
         </div>
 
         <div className="mini-header-right">
-          <button
-            type="button"
-            className={`mini-icon-btn ${alwaysOnTop ? 'active' : ''}`}
-            onClick={onToggleAlwaysOnTop}
-            title={alwaysOnTop ? 'Unpin window' : 'Pin window on top'}
-            aria-label={alwaysOnTop ? 'Unpin window' : 'Pin window on top'}
-            aria-pressed={alwaysOnTop}
-          >
-            {alwaysOnTop ? <Pin size={13} /> : <PinOff size={13} />}
-          </button>
+          {windowBehavior.supportsAlwaysOnTop ? (
+            <button
+              type="button"
+              className={`mini-icon-btn ${alwaysOnTop ? 'active' : ''}`}
+              onClick={onToggleAlwaysOnTop}
+              title={alwaysOnTop ? 'Unpin window' : windowBehavior.pinTooltip}
+              aria-label={alwaysOnTop ? 'Unpin window' : 'Pin window on top'}
+              aria-pressed={alwaysOnTop}
+            >
+              {alwaysOnTop ? <Pin size={13} /> : <PinOff size={13} />}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="mini-icon-btn muted"
+              disabled
+              title={windowBehavior.pinTooltip}
+              aria-label={windowBehavior.pinTooltip}
+            >
+              <PinOff size={13} />
+            </button>
+          )}
 
           <button
             type="button"

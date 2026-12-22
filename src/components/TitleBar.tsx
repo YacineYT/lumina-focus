@@ -1,4 +1,5 @@
 import { Minus, Pin, PinOff, Settings, Square, X } from 'lucide-react';
+import type { ResolvedWindowBehavior } from '../core/desktopProfile';
 import {
   closeWindow,
   minimizeWindow,
@@ -9,6 +10,7 @@ import { CompactOverlayIcon } from './CompactIcons';
 
 interface TitleBarProps {
   alwaysOnTop: boolean;
+  windowBehavior: ResolvedWindowBehavior;
   onToggleAlwaysOnTop: () => void;
   onEnterCompact: () => void;
   onOpenSettings: () => void;
@@ -16,6 +18,7 @@ interface TitleBarProps {
 
 export function TitleBar({
   alwaysOnTop,
+  windowBehavior,
   onToggleAlwaysOnTop,
   onEnterCompact,
   onOpenSettings,
@@ -32,6 +35,7 @@ export function TitleBar({
       data-tauri-drag-region
       onMouseDown={handleMouseDown}
       onDoubleClick={(e) => {
+        if (!windowBehavior.allowDoubleClickMaximize) return;
         if ((e.target as HTMLElement).closest('button')) return;
         void toggleMaximizeWindow();
       }}
@@ -48,22 +52,34 @@ export function TitleBar({
           type="button"
           className="icon-btn"
           onClick={onEnterCompact}
-          title="Mini timer view (Keep on top)"
+          title={windowBehavior.compactTooltip}
           aria-label="Switch to mini timer view"
         >
           <CompactOverlayIcon size={15} />
         </button>
 
-        <button
-          type="button"
-          className={`icon-btn ${alwaysOnTop ? 'active' : ''}`}
-          onClick={onToggleAlwaysOnTop}
-          title={alwaysOnTop ? 'Unpin window' : 'Pin window on top'}
-          aria-label={alwaysOnTop ? 'Unpin window' : 'Pin window on top'}
-          aria-pressed={alwaysOnTop}
-        >
-          {alwaysOnTop ? <Pin size={15} /> : <PinOff size={15} />}
-        </button>
+        {windowBehavior.supportsAlwaysOnTop ? (
+          <button
+            type="button"
+            className={`icon-btn ${alwaysOnTop ? 'active' : ''}`}
+            onClick={onToggleAlwaysOnTop}
+            title={alwaysOnTop ? 'Unpin window' : windowBehavior.pinTooltip}
+            aria-label={alwaysOnTop ? 'Unpin window' : 'Pin window on top'}
+            aria-pressed={alwaysOnTop}
+          >
+            {alwaysOnTop ? <Pin size={15} /> : <PinOff size={15} />}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="icon-btn muted"
+            disabled
+            title={windowBehavior.pinTooltip}
+            aria-label={windowBehavior.pinTooltip}
+          >
+            <PinOff size={15} />
+          </button>
+        )}
 
         <button
           type="button"
@@ -77,25 +93,29 @@ export function TitleBar({
 
         <span className="titlebar-divider" aria-hidden="true" />
 
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => void minimizeWindow()}
-          title="Minimize"
-          aria-label="Minimize window"
-        >
-          <Minus size={15} />
-        </button>
+        {windowBehavior.allowMinimize && (
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => void minimizeWindow()}
+            title="Minimize"
+            aria-label="Minimize window"
+          >
+            <Minus size={15} />
+          </button>
+        )}
 
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => void toggleMaximizeWindow()}
-          title="Maximize / Restore"
-          aria-label="Toggle maximize window"
-        >
-          <Square size={12} />
-        </button>
+        {windowBehavior.allowMaximize && (
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => void toggleMaximizeWindow()}
+            title="Maximize / Restore"
+            aria-label="Toggle maximize window"
+          >
+            <Square size={12} />
+          </button>
+        )}
 
         <button
           type="button"

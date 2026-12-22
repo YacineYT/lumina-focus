@@ -30,11 +30,56 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "homepage": "https://github.com/mohamedabdelbarirebih/lumina-focus",
+    "license": "MIT",
+    "category": "Utility",
+    "shortDescription": "Offline-first Pomodoro timer with ambient soundscapes",
+    "longDescription": "Lightweight offline-first Pomodoro timer with glassmorphic UI, 9-channel ambient nature sound mixer, desktop notifications, and adaptive Linux Wayland/X11 window behavior.",
     "icon": [
       "icons/32x32.png",
+      "icons/64x64.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
+      "icons/icon.png",
       "icons/icon.ico"
-    ]
+    ],
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      },
+      "deb": {
+        "section": "utils",
+        "priority": "optional",
+        "recommends": [
+          "gstreamer1.0-plugins-good",
+          "gstreamer1.0-plugins-bad",
+          "gstreamer1.0-plugins-ugly",
+          "libnotify-bin"
+        ]
+      },
+      "rpm": {
+        "release": "1",
+        "recommends": [
+          "gstreamer1-plugins-good",
+          "gstreamer1-plugins-bad-free",
+          "libnotify"
+        ]
+      },
+      "pacman": {
+        "pkgname": "lumina-focus",
+        "pkgrel": "1",
+        "maintainer": "REBIH Mohamed Abdelbari",
+        "depends": [
+          "hicolor-icon-theme",
+          "gst-plugins-base",
+          "gst-plugins-good"
+        ],
+        "optdepends": [
+          "libnotify: desktop notification daemon support",
+          "gst-plugins-bad: additional audio format decoding",
+          "gst-plugins-ugly: additional audio format decoding"
+        ]
+      }
+    }
   }
 }

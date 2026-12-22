@@ -1,3 +1,4 @@
+import { invoke } from '@tauri-apps/api/core';
 import { LogicalSize } from '@tauri-apps/api/dpi';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
@@ -5,9 +6,24 @@ import {
   requestPermission,
   sendNotification,
 } from '@tauri-apps/plugin-notification';
+import {
+  DEFAULT_DESKTOP_ENV,
+  type DesktopEnvironmentInfo,
+} from '../core/desktopProfile';
 
 function isTauriRuntime(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+export async function getDesktopEnvironmentInfo(): Promise<DesktopEnvironmentInfo> {
+  if (!isTauriRuntime()) {
+    return DEFAULT_DESKTOP_ENV;
+  }
+  try {
+    return await invoke<DesktopEnvironmentInfo>('get_desktop_environment_info');
+  } catch {
+    return DEFAULT_DESKTOP_ENV;
+  }
 }
 
 export async function minimizeWindow(): Promise<void> {

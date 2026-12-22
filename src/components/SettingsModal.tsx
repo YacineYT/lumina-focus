@@ -1,15 +1,27 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
+import type { ResolvedWindowBehavior, WindowProfileMode } from '../core/desktopProfile';
 import { clampSettings, type TimerSettings } from '../core/timer';
 
 interface SettingsModalProps {
   open: boolean;
   settings: TimerSettings;
+  windowBehavior: ResolvedWindowBehavior;
+  windowProfileMode: WindowProfileMode;
+  onWindowProfileModeChange: (mode: WindowProfileMode) => void;
   onSave: (settings: TimerSettings) => void;
   onClose: () => void;
 }
 
-export function SettingsModal({ open, settings, onSave, onClose }: SettingsModalProps) {
+export function SettingsModal({
+  open,
+  settings,
+  windowBehavior,
+  windowProfileMode,
+  onWindowProfileModeChange,
+  onSave,
+  onClose,
+}: SettingsModalProps) {
   const [draft, setDraft] = useState<TimerSettings>(settings);
 
   useEffect(() => {
@@ -185,6 +197,47 @@ export function SettingsModal({ open, settings, onSave, onClose }: SettingsModal
             </button>
           </div>
         </div>
+
+        {windowBehavior.isLinux && (
+          <div className="linux-profile-section">
+            <div className="linux-profile-header">
+              <span>Linux Window Behavior</span>
+              <span className="linux-profile-badge">{windowBehavior.summaryLabel}</span>
+            </div>
+            <div
+              className="linux-profile-segmented"
+              role="radiogroup"
+              aria-label="Linux window behavior profile"
+            >
+              {(
+                [
+                  { id: 'auto', label: `Auto (${windowBehavior.detectedProfile})` },
+                  { id: 'tiling', label: 'Tiling' },
+                  { id: 'floating', label: 'Floating' },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={windowProfileMode === option.id}
+                  className={`linux-profile-btn ${windowProfileMode === option.id ? 'active' : ''}`}
+                  onClick={() => onWindowProfileModeChange(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <p className="linux-profile-hint">
+              {windowBehavior.effectiveProfile === 'tiling'
+                ? 'Hides minimize/maximize controls and keeps your compositor tile size when switching to Mini view (ideal for Niri, Umbriel, Hyprland, Sway).'
+                : 'Shows minimize/maximize controls and resizes between Full and Mini views automatically (ideal for KDE, GNOME, COSMIC).'}
+              {windowBehavior.isWayland
+                ? ' On Wayland, Always-on-Top is managed by your compositor rules or keybinds.'
+                : ''}
+            </p>
+          </div>
+        )}
 
         <div className="modal-footer">
           <button type="button" className="ghost-btn" onClick={onClose}>
