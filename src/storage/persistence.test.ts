@@ -72,7 +72,7 @@ describe('persistence', () => {
     expect(loaded.mixer.channels.campfire).toEqual({ selected: false, volume: 0.4 });
   });
 
-  it('fills defaults for newly added channels when loading older v1 payloads', () => {
+  it('fills defaults for new noise channels and ignores removed cozy keys from older payloads', () => {
     const defaults = createDefaultPersistedState();
     const storage = createMemoryStorage({
       [STORAGE_KEY]: JSON.stringify({
@@ -83,24 +83,23 @@ describe('persistence', () => {
           autoPauseOnBreak: true,
           channels: {
             rain: { selected: true, volume: 0.5 },
-            'forest-wind': { selected: false, volume: 0.5 },
-            'ocean-waves': { selected: false, volume: 0.6 },
-            campfire: { selected: false, volume: 0.55 },
-            thunderstorm: { selected: false, volume: 0.35 },
-            'flowing-river': { selected: false, volume: 0.55 },
+            'coffee-shop': { selected: true, volume: 0.6 },
+            'vinyl-crackle': { selected: true, volume: 0.4 },
+            'morning-birds': { selected: false, volume: 0.3 },
           },
         },
       }),
     });
 
     const loaded = loadPersistedState(storage);
-    expect(Object.keys(loaded.mixer.channels)).toHaveLength(12);
+    const keys = Object.keys(loaded.mixer.channels);
+    expect(keys).toHaveLength(11);
+    expect(keys).not.toContain('coffee-shop');
+    expect(keys).not.toContain('vinyl-crackle');
     expect(loaded.mixer.channels.rain).toEqual({ selected: true, volume: 0.5 });
-    expect(loaded.mixer.channels['rain-on-window']).toEqual(defaults.mixer.channels['rain-on-window']);
-    expect(loaded.mixer.channels['morning-birds']).toEqual(defaults.mixer.channels['morning-birds']);
-    expect(loaded.mixer.channels['night-crickets']).toEqual(defaults.mixer.channels['night-crickets']);
-    expect(loaded.mixer.channels['coffee-shop']).toEqual(defaults.mixer.channels['coffee-shop']);
-    expect(loaded.mixer.channels['train-ride']).toEqual(defaults.mixer.channels['train-ride']);
-    expect(loaded.mixer.channels['vinyl-crackle']).toEqual(defaults.mixer.channels['vinyl-crackle']);
+    expect(loaded.mixer.channels['morning-birds']).toEqual({ selected: false, volume: 0.3 });
+    expect(loaded.mixer.channels['white-noise']).toEqual(defaults.mixer.channels['white-noise']);
+    expect(loaded.mixer.channels['pink-noise']).toEqual(defaults.mixer.channels['pink-noise']);
+    expect(loaded.mixer.channels['brown-noise']).toEqual(defaults.mixer.channels['brown-noise']);
   });
 });

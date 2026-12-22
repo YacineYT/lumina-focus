@@ -1,8 +1,7 @@
-export type SoundCategory = 'nature' | 'cozy';
+export type SoundCategory = 'nature' | 'noise';
 
 export type SoundChannelId =
   | 'rain'
-  | 'rain-on-window'
   | 'forest-wind'
   | 'ocean-waves'
   | 'campfire'
@@ -10,9 +9,9 @@ export type SoundChannelId =
   | 'flowing-river'
   | 'morning-birds'
   | 'night-crickets'
-  | 'coffee-shop'
-  | 'train-ride'
-  | 'vinyl-crackle';
+  | 'white-noise'
+  | 'pink-noise'
+  | 'brown-noise';
 
 export interface SoundChannelDef {
   id: SoundChannelId;
@@ -57,6 +56,14 @@ export const SOUND_CHANNELS: SoundChannelDef[] = [
     defaultVolume: 0.6,
   },
   {
+    id: 'campfire',
+    label: 'Campfire',
+    description: 'Warm crackling wood fire',
+    src: '/sounds/campfire.mp3',
+    category: 'nature',
+    defaultVolume: 0.55,
+  },
+  {
     id: 'thunderstorm',
     label: 'Thunderstorm',
     description: 'Distant rolling thunder',
@@ -89,73 +96,39 @@ export const SOUND_CHANNELS: SoundChannelDef[] = [
     defaultVolume: 0.45,
   },
   {
-    id: 'rain-on-window',
-    label: 'Rain on Window',
-    description: 'Soft rain against glass',
-    src: '/sounds/rain-on-window.mp3',
-    category: 'cozy',
-    defaultVolume: 0.65,
+    id: 'white-noise',
+    label: 'White Noise',
+    description: 'Crisp balanced focus static',
+    src: '/sounds/white-noise.wav',
+    category: 'noise',
+    defaultVolume: 0.35,
   },
   {
-    id: 'campfire',
-    label: 'Campfire',
-    description: 'Warm crackling wood fire',
-    src: '/sounds/campfire.mp3',
-    category: 'cozy',
-    defaultVolume: 0.55,
-  },
-  {
-    id: 'coffee-shop',
-    label: 'Coffee Shop',
-    description: 'Warm ambient café hum',
-    src: '/sounds/coffee-shop.mp3',
-    category: 'cozy',
-    defaultVolume: 0.55,
-  },
-  {
-    id: 'train-ride',
-    label: 'Train Ride',
-    description: 'Rhythmic rail cabin hum',
-    src: '/sounds/train-ride.mp3',
-    category: 'cozy',
+    id: 'pink-noise',
+    label: 'Pink Noise',
+    description: 'Soft warm balanced frequency',
+    src: '/sounds/pink-noise.wav',
+    category: 'noise',
     defaultVolume: 0.4,
   },
   {
-    id: 'vinyl-crackle',
-    label: 'Vinyl Crackle',
-    description: 'Warm lo-fi dust texture',
-    src: '/sounds/vinyl-crackle.mp3',
-    category: 'cozy',
-    defaultVolume: 0.3,
+    id: 'brown-noise',
+    label: 'Brown Noise',
+    description: 'Deep low-frequency rumble',
+    src: '/sounds/brown-noise.wav',
+    category: 'noise',
+    defaultVolume: 0.5,
   },
 ];
 
 export const SOUND_PRESETS: SoundPreset[] = [
   {
-    id: 'rainy-cabin',
-    label: 'Rainy Cabin',
+    id: 'rainy-camp',
+    label: 'Rainy Camp',
     levels: {
-      'rain-on-window': 0.65,
+      rain: 0.65,
       campfire: 0.5,
       thunderstorm: 0.25,
-    },
-  },
-  {
-    id: 'cozy-cafe',
-    label: 'Cozy Café',
-    levels: {
-      'coffee-shop': 0.55,
-      'rain-on-window': 0.4,
-      'vinyl-crackle': 0.3,
-    },
-  },
-  {
-    id: 'night-study',
-    label: 'Night Study',
-    levels: {
-      'night-crickets': 0.45,
-      campfire: 0.4,
-      'train-ride': 0.35,
     },
   },
   {
@@ -168,11 +141,28 @@ export const SOUND_PRESETS: SoundPreset[] = [
     },
   },
   {
+    id: 'night-forest',
+    label: 'Night Forest',
+    levels: {
+      'night-crickets': 0.5,
+      campfire: 0.45,
+      'forest-wind': 0.25,
+    },
+  },
+  {
     id: 'deep-focus',
     label: 'Deep Focus',
     levels: {
-      'flowing-river': 0.55,
-      rain: 0.45,
+      'brown-noise': 0.55,
+      rain: 0.4,
+    },
+  },
+  {
+    id: 'soft-mask',
+    label: 'Soft Mask',
+    levels: {
+      'pink-noise': 0.45,
+      'flowing-river': 0.4,
     },
   },
   {

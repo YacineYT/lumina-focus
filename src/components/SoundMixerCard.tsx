@@ -1,18 +1,17 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import {
+  Activity,
+  AudioLines,
+  AudioWaveform,
   Bird,
-  CloudDrizzle,
   CloudLightning,
   CloudRain,
-  Coffee,
-  Disc3,
   Droplets,
   Flame,
   LoaderCircle,
   MoonStar,
   Pause,
   Play,
-  TrainFront,
   Volume2,
   VolumeX,
   Waves,
@@ -27,11 +26,10 @@ import {
 } from '../core/presets';
 import type { PersistedMixerState } from '../storage/persistence';
 
-type FilterTab = 'all' | 'nature' | 'cozy' | 'active';
+type FilterTab = 'all' | 'nature' | 'noise' | 'active';
 
 const CHANNEL_ICONS: Record<SoundChannelId, typeof CloudRain> = {
   rain: CloudRain,
-  'rain-on-window': CloudDrizzle,
   'forest-wind': Wind,
   'ocean-waves': Waves,
   campfire: Flame,
@@ -39,9 +37,9 @@ const CHANNEL_ICONS: Record<SoundChannelId, typeof CloudRain> = {
   'flowing-river': Droplets,
   'morning-birds': Bird,
   'night-crickets': MoonStar,
-  'coffee-shop': Coffee,
-  'train-ride': TrainFront,
-  'vinyl-crackle': Disc3,
+  'white-noise': AudioWaveform,
+  'pink-noise': Activity,
+  'brown-noise': AudioLines,
 };
 
 interface SoundMixerCardProps {
@@ -94,7 +92,7 @@ export function SoundMixerCard({
 
   const visibleChannels = SOUND_CHANNELS.filter((ch) => {
     if (filter === 'nature') return ch.category === 'nature';
-    if (filter === 'cozy') return ch.category === 'cozy';
+    if (filter === 'noise') return ch.category === 'noise';
     if (filter === 'active') return mixer.channels[ch.id].selected;
     return true;
   });
@@ -177,11 +175,11 @@ export function SoundMixerCard({
           <button
             type="button"
             role="tab"
-            aria-selected={filter === 'cozy'}
-            className={`filter-pill ${filter === 'cozy' ? 'active' : ''}`}
-            onClick={() => setFilter('cozy')}
+            aria-selected={filter === 'noise'}
+            className={`filter-pill ${filter === 'noise' ? 'active' : ''}`}
+            onClick={() => setFilter('noise')}
           >
-            Cozy
+            Noise
           </button>
           {activeCount > 0 && (
             <button
