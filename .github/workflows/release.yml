@@ -48,9 +48,19 @@ jobs:
           path: src-tauri/target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
 
+      - name: Check SignPath configuration
+        id: check-signing
+        shell: pwsh
+        env:
+          SIGNPATH_ORG_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          $enabled = (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORG_ID)) -and (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_TOKEN))
+          "enabled=$($enabled.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
       - name: Sign installer via SignPath
         id: sign
-        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        if: ${{ steps.check-signing.outputs.enabled == 'true' }}
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -96,8 +106,8 @@ jobs:
             librsvg2-dev \
             patchelf \
             xdg-utils \
-            libgstreamer1.0-dev \
-            libgstreamer-plugins-base1.0-dev \
+            file \
+            libgstreamer1.0-0 \
             gstreamer1.0-plugins-base \
             gstreamer1.0-plugins-good \
             gstreamer1.0-plugins-bad \
