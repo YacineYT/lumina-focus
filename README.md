@@ -36,6 +36,20 @@ npm run tauri build -- --bundles nsis
 
 The installer is output to `src-tauri/target/release/bundle/nsis/`.
 
+## Code Signing
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for project roles, the automated CI build and signing process, and our privacy policy.
+
+## Privacy
+
+Lumina Focus runs 100% offline. It collects no telemetry, analytics, or personal data, and stores only your timer and sound preferences locally on your device.
+
 ## Audio Credits
 
 See [SOUND_CREDITS.md](SOUND_CREDITS.md) for source attribution and licensing details for all bundled audio assets.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
