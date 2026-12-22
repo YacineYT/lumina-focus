@@ -44,7 +44,7 @@ modules:
     sources:
       - type: file
         url: https://github.com/mohamedabdelbarirebih/lumina-focus/releases/download/v0.2.0/Lumina.Focus_0.2.0_amd64.deb
-        sha256: 836c48d4c0e2dff6f0fe6e3bd8eebd173b59ff74b9caf1fdb590a49578713e0b
+        sha256: 627b21eab83ee4daa24b877f7934a505159aec55407f474cfb784e37b57b446f
         only-arches:
           - x86_64
       - type: file
