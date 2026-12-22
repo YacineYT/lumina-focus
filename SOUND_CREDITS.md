@@ -13,6 +13,4 @@ All ambient nature field recordings, noise files, and the session-end chime bund
 | `public/sounds/morning-birds.mp3` | Morning Birds | `public/sounds/animals/birds.mp3` |
 | `public/sounds/night-crickets.mp3` | Night Crickets | `public/sounds/animals/crickets.mp3` |
 | `public/sounds/white-noise.wav` | White Noise | User-selected [Studying White Noise](https://youtu.be/yLOM8R6lbzg) (seamless 15 s loop) |
-| `public/sounds/pink-noise.wav` | Pink Noise | Studio-filtered seamless stereo loop (soft high-cut pink hush) |
-| `public/sounds/brown-noise.wav` | Brown Noise | Studio-filtered seamless stereo loop (deep velvety low-frequency rumble) |
 | `public/sounds/chime.mp3` | Session Chime | `public/sounds/alarm.mp3` |

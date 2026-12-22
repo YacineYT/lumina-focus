@@ -9,9 +9,7 @@ export type SoundChannelId =
   | 'flowing-river'
   | 'morning-birds'
   | 'night-crickets'
-  | 'white-noise'
-  | 'pink-noise'
-  | 'brown-noise';
+  | 'white-noise';
 
 export interface SoundChannelDef {
   id: SoundChannelId;
@@ -103,22 +101,6 @@ export const SOUND_CHANNELS: SoundChannelDef[] = [
     category: 'noise',
     defaultVolume: 0.45,
   },
-  {
-    id: 'pink-noise',
-    label: 'Pink Noise',
-    description: 'Warm, soft high-cut pink hush',
-    src: '/sounds/pink-noise.wav',
-    category: 'noise',
-    defaultVolume: 0.45,
-  },
-  {
-    id: 'brown-noise',
-    label: 'Brown Noise',
-    description: 'Deep velvety low-frequency rumble',
-    src: '/sounds/brown-noise.wav',
-    category: 'noise',
-    defaultVolume: 0.55,
-  },
 ];
 
 export const SOUND_PRESETS: SoundPreset[] = [
@@ -153,16 +135,16 @@ export const SOUND_PRESETS: SoundPreset[] = [
     id: 'deep-focus',
     label: 'Deep Focus',
     levels: {
-      'brown-noise': 0.55,
-      rain: 0.4,
+      'white-noise': 0.5,
+      rain: 0.35,
     },
   },
   {
-    id: 'soft-mask',
-    label: 'Soft Mask',
+    id: 'calm-stream',
+    label: 'Calm Stream',
     levels: {
-      'pink-noise': 0.45,
-      'flowing-river': 0.4,
+      'white-noise': 0.4,
+      'flowing-river': 0.45,
     },
   },
   {

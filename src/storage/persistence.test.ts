@@ -72,7 +72,7 @@ describe('persistence', () => {
     expect(loaded.mixer.channels.campfire).toEqual({ selected: false, volume: 0.4 });
   });
 
-  it('fills defaults for new noise channels and ignores removed cozy keys from older payloads', () => {
+  it('fills defaults for white noise and ignores removed channel keys from older payloads', () => {
     const defaults = createDefaultPersistedState();
     const storage = createMemoryStorage({
       [STORAGE_KEY]: JSON.stringify({
@@ -83,8 +83,8 @@ describe('persistence', () => {
           autoPauseOnBreak: true,
           channels: {
             rain: { selected: true, volume: 0.5 },
-            'coffee-shop': { selected: true, volume: 0.6 },
-            'vinyl-crackle': { selected: true, volume: 0.4 },
+            'pink-noise': { selected: true, volume: 0.6 },
+            'brown-noise': { selected: true, volume: 0.4 },
             'morning-birds': { selected: false, volume: 0.3 },
           },
         },
@@ -93,13 +93,11 @@ describe('persistence', () => {
 
     const loaded = loadPersistedState(storage);
     const keys = Object.keys(loaded.mixer.channels);
-    expect(keys).toHaveLength(11);
-    expect(keys).not.toContain('coffee-shop');
-    expect(keys).not.toContain('vinyl-crackle');
+    expect(keys).toHaveLength(9);
+    expect(keys).not.toContain('pink-noise');
+    expect(keys).not.toContain('brown-noise');
     expect(loaded.mixer.channels.rain).toEqual({ selected: true, volume: 0.5 });
     expect(loaded.mixer.channels['morning-birds']).toEqual({ selected: false, volume: 0.3 });
     expect(loaded.mixer.channels['white-noise']).toEqual(defaults.mixer.channels['white-noise']);
-    expect(loaded.mixer.channels['pink-noise']).toEqual(defaults.mixer.channels['pink-noise']);
-    expect(loaded.mixer.channels['brown-noise']).toEqual(defaults.mixer.channels['brown-noise']);
   });
 });

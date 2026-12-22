@@ -1,7 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import {
-  Activity,
-  AudioLines,
   AudioWaveform,
   Bird,
   CloudLightning,
@@ -38,8 +36,6 @@ const CHANNEL_ICONS: Record<SoundChannelId, typeof CloudRain> = {
   'morning-birds': Bird,
   'night-crickets': MoonStar,
   'white-noise': AudioWaveform,
-  'pink-noise': Activity,
-  'brown-noise': AudioLines,
 };
 
 interface SoundMixerCardProps {
