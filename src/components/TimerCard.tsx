@@ -16,6 +16,7 @@ interface TimerCardProps {
   timer: TimerState;
   settings: TimerSettings;
   justCompleted: boolean;
+  compactTooltip?: string;
   onSelectMode: (mode: TimerMode) => void;
   onToggleStartPause: () => void;
   onReset: () => void;
@@ -27,6 +28,7 @@ export function TimerCard({
   timer,
   settings,
   justCompleted,
+  compactTooltip = 'Mini timer view (Keep on top)',
   onSelectMode,
   onToggleStartPause,
   onReset,
@@ -50,7 +52,7 @@ export function TimerCard({
         type="button"
         className="icon-btn timer-compact-btn"
         onClick={onEnterCompact}
-        title="Mini timer view (Keep on top)"
+        title={compactTooltip}
         aria-label="Switch to mini timer view"
       >
         <CompactOverlayIcon size={15} />

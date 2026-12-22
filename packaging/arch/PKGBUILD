@@ -1,0 +1,61 @@
+# Maintainer: Local build for Arch Linux / CachyOS
+pkgname=lumina-focus
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Offline-first Pomodoro timer with glassmorphic UI and ambient nature soundscapes (adaptive Wayland/X11 behavior)"
+arch=('x86_64')
+url="https://github.com/mohamedabdelbarirebih/lumina-focus"
+license=('MIT')
+depends=(
+  'webkit2gtk-4.1'
+  'gtk3'
+  'hicolor-icon-theme'
+  'gst-plugins-base'
+  'gst-plugins-good'
+)
+optdepends=(
+  'libnotify: desktop notification daemon support'
+  'gst-plugins-bad: additional audio format decoding'
+  'gst-plugins-ugly: additional audio format decoding'
+)
+makedepends=(
+  'nodejs'
+  'npm'
+  'rust'
+  'cargo'
+  'pkgconf'
+)
+
+# Builds directly from the local repository checkout (two directories above packaging/arch).
+_repodir="$(cd "${startdir}/../.." && pwd)"
+
+build() {
+  cd "${_repodir}"
+  if [ -d node_modules ]; then
+    npm run build
+  else
+    npm ci
+  fi
+  # Build the Tauri release binary directly (Arch packaging installs binary + assets manually)
+  npx tauri build --no-bundle
+}
+
+check() {
+  cd "${_repodir}"
+  npm test
+  cargo test --manifest-path src-tauri/Cargo.toml --lib
+}
+
+package() {
+  cd "${_repodir}"
+
+  install -Dm755 "src-tauri/target/release/pomodoro-desktop" "${pkgdir}/usr/bin/lumina-focus"
+  install -Dm644 "packaging/arch/lumina-focus.desktop" "${pkgdir}/usr/share/applications/lumina-focus.desktop"
+
+  install -Dm644 "src-tauri/icons/32x32.png" "${pkgdir}/usr/share/icons/hicolor/32x32/apps/lumina-focus.png"
+  install -Dm644 "src-tauri/icons/128x128.png" "${pkgdir}/usr/share/icons/hicolor/128x128/apps/lumina-focus.png"
+  install -Dm644 "src-tauri/icons/128x128@2x.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/lumina-focus.png"
+
+  install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "SOUND_CREDITS.md" "${pkgdir}/usr/share/doc/${pkgname}/SOUND_CREDITS.md"
+}

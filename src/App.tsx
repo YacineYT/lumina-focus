@@ -5,11 +5,20 @@ import { SettingsModal } from './components/SettingsModal';
 import { SoundMixerCard } from './components/SoundMixerCard';
 import { TimerCard } from './components/TimerCard';
 import { TitleBar } from './components/TitleBar';
+import {
+  DEFAULT_DESKTOP_ENV,
+  loadWindowProfileMode,
+  resolveWindowBehavior,
+  saveWindowProfileMode,
+  type DesktopEnvironmentInfo,
+  type WindowProfileMode,
+} from './core/desktopProfile';
 import { SOUND_CHANNELS } from './core/presets';
 import type { PhaseTransition, TimerMode, TimerSettings } from './core/timer';
 import { usePomodoro } from './hooks/usePomodoro';
 import { useSoundMixer } from './hooks/useSoundMixer';
 import {
+  getDesktopEnvironmentInfo,
   getWindowLogicalSize,
   notifyPhaseComplete,
   setAlwaysOnTop,
@@ -53,14 +62,38 @@ export function App() {
   const [alwaysOnTop, setAlwaysOnTopState] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isCompactManual, setIsCompactManual] = useState(false);
+  const [desktopEnv, setDesktopEnv] = useState<DesktopEnvironmentInfo>(DEFAULT_DESKTOP_ENV);
+  const [windowProfileMode, setWindowProfileMode] = useState<WindowProfileMode>(() =>
+    loadWindowProfileMode(),
+  );
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== 'undefined' ? window.innerWidth : 920,
     height: typeof window !== 'undefined' ? window.innerHeight : 620,
   }));
 
   const prevSizeRef = useRef<{ width: number; height: number }>({ width: 920, height: 620 });
+  const prevViewportSmallRef = useRef<boolean>(
+    typeof window !== 'undefined' ? window.innerWidth <= 500 || window.innerHeight <= 380 : false,
+  );
   const prevAlwaysOnTopRef = useRef(false);
   const autoPinnedRef = useRef(false);
+
+  const windowBehavior = resolveWindowBehavior(desktopEnv, windowProfileMode);
+
+  useEffect(() => {
+    let active = true;
+    void getDesktopEnvironmentInfo().then((info) => {
+      if (active) setDesktopEnv(info);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleWindowProfileModeChange = useCallback((mode: WindowProfileMode) => {
+    setWindowProfileMode(mode);
+    saveWindowProfileMode(mode);
+  }, []);
 
   const isSmallViewport = viewport.width <= 500 || viewport.height <= 380;
   const showMiniView = isSmallViewport || isCompactManual;
@@ -69,10 +102,15 @@ export function App() {
     const handleResize = () => {
       const width = window.innerWidth;
       const height = window.innerHeight;
+      const nowSmall = width <= 500 || height <= 380;
+      const wasSmall = prevViewportSmallRef.current;
+      prevViewportSmallRef.current = nowSmall;
       setViewport({ width, height });
-      if (width > 500 && height > 380) {
+      if (!nowSmall) {
         prevSizeRef.current = { width, height };
-        setIsCompactManual(false);
+        if (wasSmall) {
+          setIsCompactManual(false);
+        }
       }
     };
     window.addEventListener('resize', handleResize);
@@ -144,22 +182,25 @@ export function App() {
   settingsForCompleteRef.current = pomodoro.settings;
 
   const handleToggleAlwaysOnTop = useCallback(() => {
+    if (!windowBehavior.supportsAlwaysOnTop) return;
     autoPinnedRef.current = false;
     setAlwaysOnTopState((prev) => {
       const next = !prev;
       void setAlwaysOnTop(next);
       return next;
     });
-  }, []);
+  }, [windowBehavior.supportsAlwaysOnTop]);
 
   const handleEnterCompact = useCallback(() => {
     void (async () => {
-      const current = await getWindowLogicalSize();
-      if (current && current.width > 500 && current.height > 380) {
-        prevSizeRef.current = current;
+      if (windowBehavior.allowProgrammaticResize) {
+        const current = await getWindowLogicalSize();
+        if (current && current.width > 500 && current.height > 380) {
+          prevSizeRef.current = current;
+        }
       }
       prevAlwaysOnTopRef.current = alwaysOnTop;
-      if (!alwaysOnTop) {
+      if (windowBehavior.autoPinOnCompact && !alwaysOnTop) {
         autoPinnedRef.current = true;
         setAlwaysOnTopState(true);
         void setAlwaysOnTop(true);
@@ -168,9 +209,11 @@ export function App() {
       }
       setSettingsOpen(false);
       setIsCompactManual(true);
-      await setWindowLogicalSize(290, 300);
+      if (windowBehavior.allowProgrammaticResize) {
+        await setWindowLogicalSize(290, 300);
+      }
     })();
-  }, [alwaysOnTop]);
+  }, [alwaysOnTop, windowBehavior.allowProgrammaticResize, windowBehavior.autoPinOnCompact]);
 
   const handleExitCompact = useCallback(() => {
     setIsCompactManual(false);
@@ -178,13 +221,17 @@ export function App() {
       autoPinnedRef.current = false;
       const restorePin = prevAlwaysOnTopRef.current;
       setAlwaysOnTopState(restorePin);
-      void setAlwaysOnTop(restorePin);
+      if (windowBehavior.supportsAlwaysOnTop) {
+        void setAlwaysOnTop(restorePin);
+      }
     }
-    const target = prevSizeRef.current;
-    const width = Math.max(820, target.width);
-    const height = Math.max(560, target.height);
-    void setWindowLogicalSize(width, height);
-  }, []);
+    if (windowBehavior.allowProgrammaticResize) {
+      const target = prevSizeRef.current;
+      const width = Math.max(820, target.width);
+      const height = Math.max(560, target.height);
+      void setWindowLogicalSize(width, height);
+    }
+  }, [windowBehavior.allowProgrammaticResize, windowBehavior.supportsAlwaysOnTop]);
 
   const hasActiveSounds = SOUND_CHANNELS.some((ch) => soundMixer.mixer.channels[ch.id].selected);
 
@@ -209,7 +256,7 @@ export function App() {
 
   return (
     <div
-      className={`app-shell ${showMiniView ? 'is-compact' : ''}`}
+      className={`app-shell ${showMiniView ? 'is-compact' : ''} ${windowBehavior.effectiveProfile === 'tiling' && windowBehavior.isLinux ? 'is-tiling' : ''}`}
       data-mode={pomodoro.timer.mode}
     >
       <div className="ambient-layer" aria-hidden="true">
@@ -224,6 +271,7 @@ export function App() {
           settings={pomodoro.settings}
           justCompleted={Boolean(pomodoro.lastTransition)}
           alwaysOnTop={alwaysOnTop}
+          windowBehavior={windowBehavior}
           hasActiveSounds={hasActiveSounds}
           isSoundPlaying={soundMixer.isPlaying}
           onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
@@ -238,6 +286,7 @@ export function App() {
         <>
           <TitleBar
             alwaysOnTop={alwaysOnTop}
+            windowBehavior={windowBehavior}
             onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
             onEnterCompact={handleEnterCompact}
             onOpenSettings={() => setSettingsOpen(true)}
@@ -248,6 +297,7 @@ export function App() {
               timer={pomodoro.timer}
               settings={pomodoro.settings}
               justCompleted={Boolean(pomodoro.lastTransition)}
+              compactTooltip={windowBehavior.compactTooltip}
               onSelectMode={pomodoro.selectMode}
               onToggleStartPause={pomodoro.toggleStartPause}
               onReset={pomodoro.reset}
@@ -280,6 +330,9 @@ export function App() {
           <SettingsModal
             open={settingsOpen}
             settings={pomodoro.settings}
+            windowBehavior={windowBehavior}
+            windowProfileMode={windowProfileMode}
+            onWindowProfileModeChange={handleWindowProfileModeChange}
             onSave={pomodoro.updateSettings}
             onClose={() => setSettingsOpen(false)}
           />
