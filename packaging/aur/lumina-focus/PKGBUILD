@@ -1,0 +1,61 @@
+# Maintainer: LiGas4A <65431373+YacineYT@users.noreply.github.com>
+pkgname=lumina-focus
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Offline-first Pomodoro timer with ambient nature soundscapes (adaptive Wayland/X11 behavior)"
+arch=('x86_64')
+url="https://github.com/mohamedabdelbarirebih/lumina-focus"
+license=('MIT')
+depends=(
+  'webkit2gtk-4.1'
+  'gtk3'
+  'hicolor-icon-theme'
+  'gst-plugins-base'
+  'gst-plugins-good'
+)
+optdepends=(
+  'libnotify: desktop notification daemon support'
+  'gst-plugins-bad: additional audio format decoding'
+  'gst-plugins-ugly: additional audio format decoding'
+)
+makedepends=(
+  'nodejs'
+  'npm'
+  'rust'
+  'cargo'
+  'pkgconf'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('b8d2342bdfe7d9f238b0e16a73fbcdbcb9afe8364e0bdbf5a6b0ccff03ede11c')
+
+prepare() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  npm ci
+}
+
+build() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  npx tauri build --no-bundle
+}
+
+check() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  npm test
+  cargo test --manifest-path src-tauri/Cargo.toml --lib
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+
+  install -Dm755 "src-tauri/target/release/pomodoro-desktop" "${pkgdir}/usr/bin/lumina-focus"
+  install -Dm644 "packaging/arch/lumina-focus.desktop" "${pkgdir}/usr/share/applications/lumina-focus.desktop"
+
+  install -Dm644 "src-tauri/icons/32x32.png" "${pkgdir}/usr/share/icons/hicolor/32x32/apps/lumina-focus.png"
+  install -Dm644 "src-tauri/icons/64x64.png" "${pkgdir}/usr/share/icons/hicolor/64x64/apps/lumina-focus.png"
+  install -Dm644 "src-tauri/icons/128x128.png" "${pkgdir}/usr/share/icons/hicolor/128x128/apps/lumina-focus.png"
+  install -Dm644 "src-tauri/icons/128x128@2x.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/lumina-focus.png"
+  install -Dm644 "src-tauri/icons/icon.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/lumina-focus.png"
+
+  install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "SOUND_CREDITS.md" "${pkgdir}/usr/share/doc/${pkgname}/SOUND_CREDITS.md"
+}

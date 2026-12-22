@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Lumina Focus
+GenericName=Pomodoro Timer
+Comment=Lightweight offline-first Pomodoro timer with ambient nature soundscapes
+Exec=lumina-focus
+Icon=lumina-focus
+Terminal=false
+Type=Application
+Categories=Utility;Clock;
+Keywords=pomodoro;timer;focus;productivity;ambient;sounds;
+StartupNotify=true
+StartupWMClass=pomodoro-desktop

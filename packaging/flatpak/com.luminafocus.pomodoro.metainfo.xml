@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.luminafocus.pomodoro</id>
+  <name>Lumina Focus</name>
+  <summary>Offline-first Pomodoro timer with ambient nature soundscapes</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.mohamedabdelbarirebih">
+    <name>REBIH Mohamed Abdelbari</name>
+  </developer>
+  <description>
+    <p>
+      Lumina Focus is a lightweight, offline-first desktop Pomodoro timer built with Tauri v2, React, and TypeScript.
+      It pairs a dark glassmorphic dashboard and compact mini timer with a gapless 9-channel nature ambient sound mixer.
+    </p>
+    <ul>
+      <li>Drift-free Pomodoro timer using wall-clock timestamps</li>
+      <li>Preserves remaining time across Focus, Short Break, and Long Break modes</li>
+      <li>Compact mini timer view for distraction-free focus sessions</li>
+      <li>100% offline Web Audio API mixer with 8 real-world nature recordings, white noise, and session chime</li>
+      <li>Adaptive Linux behavior for tiling Wayland compositors (Umbriel, Niri, Hyprland, Sway, i3) and floating DEs (KDE Plasma, GNOME, COSMIC, Xfce) with manual override</li>
+      <li>Privacy-first: no telemetry, analytics, or network access required</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.luminafocus.pomodoro.desktop</launchable>
+  <url type="homepage">https://github.com/mohamedabdelbarirebih/lumina-focus</url>
+  <url type="bugtracker">https://github.com/mohamedabdelbarirebih/lumina-focus/issues</url>
+  <url type="vcs-browser">https://github.com/mohamedabdelbarirebih/lumina-focus</url>
+  <categories>
+    <category>Utility</category>
+    <category>Clock</category>
+  </categories>
+  <keywords>
+    <keyword>pomodoro</keyword>
+    <keyword>timer</keyword>
+    <keyword>focus</keyword>
+    <keyword>productivity</keyword>
+    <keyword>ambient</keyword>
+    <keyword>sounds</keyword>
+  </keywords>
+  <content_rating type="oars-1.1" />
+  <provides>
+    <binary>pomodoro-desktop</binary>
+  </provides>
+  <releases>
+    <release version="0.2.0" date="2026-12-22">
+      <url type="details">https://github.com/mohamedabdelbarirebih/lumina-focus/releases/tag/v0.2.0</url>
+      <description>
+        <p>First Linux release with adaptive Wayland/X11 and tiling/floating WM detection plus AppImage, deb, rpm, and Arch packaging.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-12-22">
+      <url type="details">https://github.com/mohamedabdelbarirebih/lumina-focus/releases/tag/v0.1.0</url>
+      <description>
+        <p>Initial Windows release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

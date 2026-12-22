@@ -1,0 +1,57 @@
+id: com.luminafocus.pomodoro
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: pomodoro-desktop
+
+finish-args:
+  # Display & GPU acceleration (Wayland primary, X11 fallback)
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # Audio playback (PipeWire / PulseAudio)
+  - --socket=pulseaudio
+  # Desktop notifications (org.freedesktop.Notifications)
+  - --talk-name=org.freedesktop.Notifications
+
+modules:
+  - name: lumina-focus
+    buildsystem: simple
+    build-commands:
+      - ar x Lumina.Focus_0.2.0_amd64.deb
+      - tar -xzf data.tar.gz
+
+      # Binary + bundled GStreamer asset plugin
+      - install -Dm755 usr/bin/pomodoro-desktop /app/bin/pomodoro-desktop
+      - install -Dm755 "usr/lib/Lumina Focus/gstreamer-1.0/libgsttauriasset.so" "/app/lib/Lumina Focus/gstreamer-1.0/libgsttauriasset.so"
+
+      # Icons (mapped to Flatpak app ID)
+      - install -Dm644 usr/share/icons/hicolor/32x32/apps/pomodoro-desktop.png /app/share/icons/hicolor/32x32/apps/com.luminafocus.pomodoro.png
+      - install -Dm644 usr/share/icons/hicolor/64x64/apps/pomodoro-desktop.png /app/share/icons/hicolor/64x64/apps/com.luminafocus.pomodoro.png
+      - install -Dm644 usr/share/icons/hicolor/128x128/apps/pomodoro-desktop.png /app/share/icons/hicolor/128x128/apps/com.luminafocus.pomodoro.png
+      - install -Dm644 usr/share/icons/hicolor/256x256@2/apps/pomodoro-desktop.png /app/share/icons/hicolor/256x256/apps/com.luminafocus.pomodoro.png
+      - install -Dm644 usr/share/icons/hicolor/512x512/apps/pomodoro-desktop.png /app/share/icons/hicolor/512x512/apps/com.luminafocus.pomodoro.png
+
+      # Desktop entry & AppStream metainfo
+      - install -Dm644 com.luminafocus.pomodoro.desktop /app/share/applications/com.luminafocus.pomodoro.desktop
+      - install -Dm644 com.luminafocus.pomodoro.metainfo.xml /app/share/metainfo/com.luminafocus.pomodoro.metainfo.xml
+
+      # License & credits
+      - install -Dm644 LICENSE /app/share/licenses/com.luminafocus.pomodoro/LICENSE
+      - install -Dm644 SOUND_CREDITS.md /app/share/doc/com.luminafocus.pomodoro/SOUND_CREDITS.md
+
+    sources:
+      - type: file
+        url: https://github.com/mohamedabdelbarirebih/lumina-focus/releases/download/v0.2.0/Lumina.Focus_0.2.0_amd64.deb
+        sha256: 836c48d4c0e2dff6f0fe6e3bd8eebd173b59ff74b9caf1fdb590a49578713e0b
+        only-arches:
+          - x86_64
+      - type: file
+        path: com.luminafocus.pomodoro.desktop
+      - type: file
+        path: com.luminafocus.pomodoro.metainfo.xml
+      - type: file
+        path: ../../LICENSE
+      - type: file
+        path: ../../SOUND_CREDITS.md

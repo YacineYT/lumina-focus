@@ -1,0 +1,24 @@
+pkgbase = lumina-focus
+	pkgdesc = Offline-first Pomodoro timer with ambient nature soundscapes (adaptive Wayland/X11 behavior)
+	pkgver = 0.2.0
+	pkgrel = 1
+	url = https://github.com/mohamedabdelbarirebih/lumina-focus
+	arch = x86_64
+	license = MIT
+	makedepends = nodejs
+	makedepends = npm
+	makedepends = rust
+	makedepends = cargo
+	makedepends = pkgconf
+	depends = webkit2gtk-4.1
+	depends = gtk3
+	depends = hicolor-icon-theme
+	depends = gst-plugins-base
+	depends = gst-plugins-good
+	optdepends = libnotify: desktop notification daemon support
+	optdepends = gst-plugins-bad: additional audio format decoding
+	optdepends = gst-plugins-ugly: additional audio format decoding
+	source = lumina-focus-0.2.0.tar.gz::https://github.com/mohamedabdelbarirebih/lumina-focus/archive/refs/tags/v0.2.0.tar.gz
+	sha256sums = b8d2342bdfe7d9f238b0e16a73fbcdbcb9afe8364e0bdbf5a6b0ccff03ede11c
+
+pkgname = lumina-focus

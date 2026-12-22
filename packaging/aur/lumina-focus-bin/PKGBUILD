@@ -1,0 +1,67 @@
+# Maintainer: LiGas4A <65431373+YacineYT@users.noreply.github.com>
+pkgname=lumina-focus-bin
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Offline-first Pomodoro timer with ambient nature soundscapes (prebuilt binary, adaptive Wayland/X11)"
+arch=('x86_64')
+url="https://github.com/mohamedabdelbarirebih/lumina-focus"
+license=('MIT')
+depends=(
+  'webkit2gtk-4.1'
+  'gtk3'
+  'hicolor-icon-theme'
+  'gst-plugins-base'
+  'gst-plugins-good'
+)
+optdepends=(
+  'libnotify: desktop notification daemon support'
+  'gst-plugins-bad: additional audio format decoding'
+  'gst-plugins-ugly: additional audio format decoding'
+)
+provides=('lumina-focus')
+conflicts=('lumina-focus')
+options=('!strip' '!debug')
+source=(
+  "Lumina.Focus_${pkgver}_amd64.deb::${url}/releases/download/v${pkgver}/Lumina.Focus_${pkgver}_amd64.deb"
+  "LICENSE-${pkgver}::https://raw.githubusercontent.com/mohamedabdelbarirebih/lumina-focus/v${pkgver}/LICENSE"
+  "SOUND_CREDITS-${pkgver}.md::https://raw.githubusercontent.com/mohamedabdelbarirebih/lumina-focus/v${pkgver}/SOUND_CREDITS.md"
+  "lumina-focus.desktop"
+)
+noextract=("Lumina.Focus_${pkgver}_amd64.deb")
+sha256sums=(
+  '836c48d4c0e2dff6f0fe6e3bd8eebd173b59ff74b9caf1fdb590a49578713e0b'
+  '5bcc4943f5aa21d169d8abf31e7ff0ff942fa697ca33aebc30564a73318c9602'
+  '1f2132273d58503b6adce51f4ab64ac4c59370a07d3a7009a3ec1d4f5ba12c4d'
+  '95601f45e4994d5946b6395a2a20678eebd3b3f19c340617df61ef7940c20dea'
+)
+
+package() {
+  local _extract="${srcdir}/deb-extract"
+  rm -rf "${_extract}"
+  mkdir -p "${_extract}"
+
+  bsdtar -xf "${srcdir}/Lumina.Focus_${pkgver}_amd64.deb" -C "${_extract}"
+  bsdtar -xf "${_extract}/data.tar.gz" -C "${_extract}"
+
+  install -Dm755 "${_extract}/usr/bin/pomodoro-desktop" "${pkgdir}/usr/bin/pomodoro-desktop"
+  ln -s pomodoro-desktop "${pkgdir}/usr/bin/lumina-focus"
+
+  install -Dm755 "${_extract}/usr/lib/Lumina Focus/gstreamer-1.0/libgsttauriasset.so" \
+    "${pkgdir}/usr/lib/Lumina Focus/gstreamer-1.0/libgsttauriasset.so"
+
+  install -Dm644 "${srcdir}/lumina-focus.desktop" "${pkgdir}/usr/share/applications/lumina-focus.desktop"
+
+  install -Dm644 "${_extract}/usr/share/icons/hicolor/32x32/apps/pomodoro-desktop.png" \
+    "${pkgdir}/usr/share/icons/hicolor/32x32/apps/lumina-focus.png"
+  install -Dm644 "${_extract}/usr/share/icons/hicolor/64x64/apps/pomodoro-desktop.png" \
+    "${pkgdir}/usr/share/icons/hicolor/64x64/apps/lumina-focus.png"
+  install -Dm644 "${_extract}/usr/share/icons/hicolor/128x128/apps/pomodoro-desktop.png" \
+    "${pkgdir}/usr/share/icons/hicolor/128x128/apps/lumina-focus.png"
+  install -Dm644 "${_extract}/usr/share/icons/hicolor/256x256@2/apps/pomodoro-desktop.png" \
+    "${pkgdir}/usr/share/icons/hicolor/256x256/apps/lumina-focus.png"
+  install -Dm644 "${_extract}/usr/share/icons/hicolor/512x512/apps/pomodoro-desktop.png" \
+    "${pkgdir}/usr/share/icons/hicolor/512x512/apps/lumina-focus.png"
+
+  install -Dm644 "${srcdir}/LICENSE-${pkgver}" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${srcdir}/SOUND_CREDITS-${pkgver}.md" "${pkgdir}/usr/share/doc/${pkgname}/SOUND_CREDITS.md"
+}
