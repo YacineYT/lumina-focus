@@ -19,6 +19,7 @@ export interface TimerState {
   targetEndMs: number | null;
   completedFocusCycles: number;
   currentCycle: number;
+  savedRemainingMs: Partial<Record<TimerMode, number>>;
 }
 
 export interface PhaseTransition {
@@ -91,6 +92,7 @@ export function createInitialState(settings: TimerSettings, mode: TimerMode = 'f
     targetEndMs: null,
     completedFocusCycles: 0,
     currentCycle: 1,
+    savedRemainingMs: {},
   };
 }
 
@@ -121,24 +123,63 @@ export function pauseTimer(state: TimerState, nowMs: number): TimerState {
 
 export function resetTimer(state: TimerState, settings: TimerSettings): TimerState {
   const durationMs = getModeDurationMs(state.mode, settings);
+  const nextSaved = { ...state.savedRemainingMs };
+  delete nextSaved[state.mode];
   return {
     ...state,
     status: 'idle',
     remainingMs: durationMs,
     durationMs,
     targetEndMs: null,
+    savedRemainingMs: nextSaved,
   };
 }
 
-export function switchMode(state: TimerState, mode: TimerMode, settings: TimerSettings): TimerState {
-  const durationMs = getModeDurationMs(mode, settings);
+export function switchMode(
+  state: TimerState,
+  mode: TimerMode,
+  settings: TimerSettings,
+  nowMs: number = Date.now(),
+): TimerState {
+  if (mode === state.mode) {
+    return state;
+  }
+
+  const currentRemaining =
+    state.status === 'running' && state.targetEndMs !== null
+      ? Math.max(0, state.targetEndMs - nowMs)
+      : state.remainingMs;
+
+  const nextSaved = { ...state.savedRemainingMs };
+  if (currentRemaining > 0 && currentRemaining < state.durationMs) {
+    nextSaved[state.mode] = currentRemaining;
+  } else {
+    delete nextSaved[state.mode];
+  }
+
+  const nextDurationMs = getModeDurationMs(mode, settings);
+  const restored = nextSaved[mode];
+  if (typeof restored === 'number' && restored > 0 && restored < nextDurationMs) {
+    return {
+      ...state,
+      mode,
+      status: 'paused',
+      remainingMs: restored,
+      durationMs: nextDurationMs,
+      targetEndMs: null,
+      savedRemainingMs: nextSaved,
+    };
+  }
+
+  delete nextSaved[mode];
   return {
     ...state,
     mode,
     status: 'idle',
-    remainingMs: durationMs,
-    durationMs,
+    remainingMs: nextDurationMs,
+    durationMs: nextDurationMs,
     targetEndMs: null,
+    savedRemainingMs: nextSaved,
   };
 }
 
@@ -166,6 +207,9 @@ function advancePhase(state: TimerState, settings: TimerSettings, nowMs: number)
 
   const nextDurationMs = getModeDurationMs(nextMode, settings);
   const autoStart = settings.autoStartNext;
+  const nextSaved = { ...state.savedRemainingMs };
+  delete nextSaved[completedMode];
+  delete nextSaved[nextMode];
 
   return {
     state: {
@@ -176,6 +220,7 @@ function advancePhase(state: TimerState, settings: TimerSettings, nowMs: number)
       targetEndMs: autoStart ? nowMs + nextDurationMs : null,
       completedFocusCycles,
       currentCycle,
+      savedRemainingMs: nextSaved,
     },
     completed: { completedMode, nextMode },
   };
@@ -205,8 +250,20 @@ export function skipPhase(state: TimerState, settings: TimerSettings, nowMs: num
 }
 
 export function applySettings(state: TimerState, settings: TimerSettings): TimerState {
+  const nextSaved: Partial<Record<TimerMode, number>> = {};
+  for (const mode of ['focus', 'shortBreak', 'longBreak'] as const) {
+    const saved = state.savedRemainingMs[mode];
+    const modeDuration = getModeDurationMs(mode, settings);
+    if (typeof saved === 'number' && saved > 0 && saved < modeDuration) {
+      nextSaved[mode] = saved;
+    }
+  }
+
   if (state.status !== 'idle') {
-    return state;
+    return {
+      ...state,
+      savedRemainingMs: nextSaved,
+    };
   }
   const durationMs = getModeDurationMs(state.mode, settings);
   return {
@@ -214,6 +271,7 @@ export function applySettings(state: TimerState, settings: TimerSettings): Timer
     durationMs,
     remainingMs: durationMs,
     currentCycle: Math.min(state.currentCycle, settings.cyclesBeforeLongBreak),
+    savedRemainingMs: nextSaved,
   };
 }
 

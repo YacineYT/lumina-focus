@@ -140,6 +140,91 @@ describe('timer lifecycle and drift-free timing', () => {
     expect(skipped.completed).toEqual({ completedMode: 'focus', nextMode: 'shortBreak' });
     expect(skipped.state.mode).toBe('shortBreak');
   });
+
+  it('returns the exact state when clicking the already-active mode tab', () => {
+    const running = startTimer(createInitialState(DEFAULT_SETTINGS), 1_000);
+    const same = switchMode(running, 'focus', DEFAULT_SETTINGS, 6_000);
+    expect(same).toBe(running);
+    expect(same.status).toBe('running');
+    expect(same.targetEndMs).toBe(1_000 + 25 * 60_000);
+  });
+
+  it('preserves independent remaining time when switching between modes', () => {
+    const settings = DEFAULT_SETTINGS;
+    // Start focus and let 5 minutes elapse (20:00 remaining)
+    const focusRunning = startTimer(createInitialState(settings), 0);
+    const toShortBreak = switchMode(focusRunning, 'shortBreak', settings, 5 * 60_000);
+    expect(toShortBreak.mode).toBe('shortBreak');
+    expect(toShortBreak.status).toBe('idle');
+    expect(toShortBreak.remainingMs).toBe(5 * 60_000);
+
+    // Start short break and let 90 seconds elapse (03:30 remaining)
+    const shortRunning = startTimer(toShortBreak, 10 * 60_000);
+    const toLongBreak = switchMode(shortRunning, 'longBreak', settings, 10 * 60_000 + 90_000);
+    expect(toLongBreak.mode).toBe('longBreak');
+    expect(toLongBreak.status).toBe('idle');
+    expect(toLongBreak.remainingMs).toBe(15 * 60_000);
+
+    // Switch back to focus -> restored paused at 20:00
+    const backToFocus = switchMode(toLongBreak, 'focus', settings, 12 * 60_000);
+    expect(backToFocus.mode).toBe('focus');
+    expect(backToFocus.status).toBe('paused');
+    expect(backToFocus.remainingMs).toBe(20 * 60_000);
+    expect(backToFocus.targetEndMs).toBeNull();
+
+    // Switch back to short break -> restored paused at 03:30
+    const backToShort = switchMode(backToFocus, 'shortBreak', settings, 13 * 60_000);
+    expect(backToShort.mode).toBe('shortBreak');
+    expect(backToShort.status).toBe('paused');
+    expect(backToShort.remainingMs).toBe(3.5 * 60_000);
+  });
+
+  it('resetTimer clears only the current mode saved remainder', () => {
+    const settings = DEFAULT_SETTINGS;
+    const focusRunning = startTimer(createInitialState(settings), 0);
+    const inShort = switchMode(focusRunning, 'shortBreak', settings, 5 * 60_000);
+    const shortRunning = startTimer(inShort, 10 * 60_000);
+    const shortPaused = pauseTimer(shortRunning, 10 * 60_000 + 60_000);
+
+    const resetShort = resetTimer(shortPaused, settings);
+    expect(resetShort.remainingMs).toBe(5 * 60_000);
+    expect(resetShort.status).toBe('idle');
+
+    // Focus remainder should still be preserved at 20:00
+    const backToFocus = switchMode(resetShort, 'focus', settings, 12 * 60_000);
+    expect(backToFocus.status).toBe('paused');
+    expect(backToFocus.remainingMs).toBe(20 * 60_000);
+  });
+
+  it('clears saved remainders for completed and next modes on phase advance', () => {
+    const settings = DEFAULT_SETTINGS;
+    const focusRunning = startTimer(createInitialState(settings), 0);
+    const inShort = switchMode(focusRunning, 'shortBreak', settings, 5 * 60_000);
+    const shortRunning = startTimer(inShort, 6 * 60_000);
+    const backToFocus = switchMode(shortRunning, 'focus', settings, 7 * 60_000);
+
+    const skipped = skipPhase(backToFocus, settings, 8 * 60_000);
+    expect(skipped.state.mode).toBe('shortBreak');
+    expect(skipped.state.status).toBe('idle');
+    expect(skipped.state.remainingMs).toBe(5 * 60_000);
+
+    // Switching back to focus should start fresh at 25:00
+    const freshFocus = switchMode(skipped.state, 'focus', settings, 9 * 60_000);
+    expect(freshFocus.status).toBe('idle');
+    expect(freshFocus.remainingMs).toBe(25 * 60_000);
+  });
+
+  it('drops saved remainders that are no longer valid after duration settings change', () => {
+    const focusRunning = startTimer(createInitialState(DEFAULT_SETTINGS), 0);
+    // 20:00 remaining in focus
+    const inShort = switchMode(focusRunning, 'shortBreak', DEFAULT_SETTINGS, 5 * 60_000);
+    // Shrink focus duration to 15 min (< 20:00 saved)
+    const updatedSettings = { ...DEFAULT_SETTINGS, focusMinutes: 15 };
+    const afterSettings = applySettings(inShort, updatedSettings);
+    const backToFocus = switchMode(afterSettings, 'focus', updatedSettings, 6 * 60_000);
+    expect(backToFocus.status).toBe('idle');
+    expect(backToFocus.remainingMs).toBe(15 * 60_000);
+  });
 });
 
 describe('formatTime', () => {

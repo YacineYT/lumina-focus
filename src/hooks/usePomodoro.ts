@@ -78,7 +78,7 @@ export function usePomodoro({
 
   const selectMode = useCallback(
     (mode: TimerMode) => {
-      commitTimer(switchMode(timerRef.current, mode, settingsRef.current));
+      commitTimer(switchMode(timerRef.current, mode, settingsRef.current, Date.now()));
     },
     [commitTimer],
   );
