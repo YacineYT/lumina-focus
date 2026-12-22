@@ -17,7 +17,7 @@ Grab the latest builds from the [Releases page](https://github.com/mohamedabdelb
 
 ### Windows
 
-1. Download and run `Lumina.Focus_0.1.0_x64-setup.exe`.
+1. Download and run `Lumina.Focus_0.2.0_x64-setup.exe`.
 2. Because the installer is not code-signed yet, Windows SmartScreen may show a warning on first launch — click **More info -> Run anyway** to proceed.
 
 Requires the Microsoft Edge WebView2 Runtime (pre-installed on Windows 11 and most Windows 10 systems).

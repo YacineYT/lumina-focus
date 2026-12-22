@@ -1,6 +1,6 @@
 [package]
 name = "pomodoro-desktop"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lumina Focus - Pomodoro desktop timer with multi-nature ambient sound mixer"
 authors = ["REBIH Mohamed Abdelbari"]
 edition = "2021"

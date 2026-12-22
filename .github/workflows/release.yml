@@ -50,7 +50,7 @@ jobs:
 
       - name: Sign installer via SignPath
         id: sign
-        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && secrets.SIGNPATH_API_TOKEN != '' }}
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -61,15 +61,7 @@ jobs:
           wait-for-completion: true
           output-artifact-directory: './signed-installer'
 
-      - name: Upload signed installer artifact
-        if: ${{ steps.sign.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: lumina-focus-signed-installer
-          path: ./signed-installer/*.exe
-          if-no-files-found: error
-
-      - name: Select release installer path
+      - name: Select final Windows installer
         id: release-asset
         shell: pwsh
         run: |
@@ -81,12 +73,12 @@ jobs:
           if (-not $exe) { throw 'No installer executable found.' }
           "path=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+      - name: Upload final Windows installer artifact
+        uses: actions/upload-artifact@v4
         with:
-          files: ${{ steps.release-asset.outputs.path }}
-          generate_release_notes: true
+          name: lumina-focus-windows-installer
+          path: ${{ steps.release-asset.outputs.path }}
+          if-no-files-found: error
 
   build-linux:
     runs-on: ubuntu-22.04
@@ -146,12 +138,29 @@ jobs:
             src-tauri/target/release/bundle/rpm/*.rpm
           if-no-files-found: error
 
-      - name: Publish Linux assets to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+  publish-release:
+    needs: [build-windows, build-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Windows installer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lumina-focus-windows-installer
+          path: release-assets
+
+      - name: Download Linux bundles artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lumina-focus-linux-bundles
+          path: release-assets
+
+      - name: List release assets
+        run: ls -la release-assets
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            src-tauri/target/release/bundle/appimage/*.AppImage
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/rpm/*.rpm
+          files: release-assets/*
           generate_release_notes: true

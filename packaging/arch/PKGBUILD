@@ -1,6 +1,6 @@
 # Maintainer: Local build for Arch Linux / CachyOS
 pkgname=lumina-focus
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Offline-first Pomodoro timer with glassmorphic UI and ambient nature soundscapes (adaptive Wayland/X11 behavior)"
 arch=('x86_64')
