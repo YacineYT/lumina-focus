@@ -98,26 +98,26 @@ export const SOUND_CHANNELS: SoundChannelDef[] = [
   {
     id: 'white-noise',
     label: 'White Noise',
-    description: 'Crisp balanced focus static',
+    description: 'Smooth studying white noise',
     src: '/sounds/white-noise.wav',
     category: 'noise',
-    defaultVolume: 0.35,
+    defaultVolume: 0.45,
   },
   {
     id: 'pink-noise',
     label: 'Pink Noise',
-    description: 'Soft warm balanced frequency',
+    description: 'Warm, soft high-cut pink hush',
     src: '/sounds/pink-noise.wav',
     category: 'noise',
-    defaultVolume: 0.4,
+    defaultVolume: 0.45,
   },
   {
     id: 'brown-noise',
     label: 'Brown Noise',
-    description: 'Deep low-frequency rumble',
+    description: 'Deep velvety low-frequency rumble',
     src: '/sounds/brown-noise.wav',
     category: 'noise',
-    defaultVolume: 0.5,
+    defaultVolume: 0.55,
   },
 ];
 
